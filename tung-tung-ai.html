@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tung Tung Sahur AI - Simple Explanations Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['Fredoka', 'cursive'],
+                    },
+                    colors: {
+                        sahur: {
+                            50: '#fffbe1',
+                            100: '#fff3b8',
+                            200: '#ffe685',
+                            300: '#ffd247',
+                            400: '#ffbc1a',
+                            500: '#e59a00',
+                            600: '#b87000',
+                            700: '#8c4e00',
+                            800: '#693803',
+                            900: '#412007',
+                        },
+                        night: {
+                            800: '#0f172a',
+                            900: '#090d16',
+                            950: '#03060d',
+                        }
+                    },
+                    animation: {
+                        'drum-bounce': 'drumBounce 0.3s ease-out',
+                        'glow-pulse': 'glowPulse 2s infinite alternate',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        drumBounce: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.15) rotate(-3deg)' }
+                        },
+                        glowPulse: {
+                            '0%': { boxShadow: '0 0 15px rgba(255, 188, 26, 0.2)' },
+                            '100%': { boxShadow: '0 0 35px rgba(255, 188, 26, 0.6)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d97706;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f59e0b;
+        }
+        .drum-shadow {
+            box-shadow: 0 12px 30px -5px rgba(245, 158, 11, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-night-950 text-slate-100 font-sans min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-night-950 overflow-x-hidden">
+
+    <!-- Background Ambient Glows & Stars -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-amber-500/10 rounded-full blur-[120px]"></div>
+        <div class="absolute top-1/3 -left-32 w-[400px] h-[400px] bg-emerald-500/5 rounded-full blur-[100px]"></div>
+        <div class="absolute bottom-10 right-0 w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-[120px]"></div>
+        <div class="absolute top-8 left-12 text-amber-300/20 text-xs tracking-widest font-mono">★ · ° . * ✦</div>
+        <div class="absolute top-20 right-16 text-amber-300/20 text-xs tracking-widest font-mono">✦ . ° · ★</div>
+    </div>
+
+    <!-- Top Navigation & Header -->
+    <header class="relative z-10 border-b border-amber-500/20 bg-night-900/80 backdrop-blur-md px-4 py-3 sticky top-0">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+            
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <button id="headerDrumBtn" onclick="playTungSound('high')" title="Click for TUNG sound!" class="relative group p-2 bg-gradient-to-br from-amber-500 to-amber-700 rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition-all duration-200">
+                    <span class="text-2xl block animate-float">🥁</span>
+                    <span class="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 rounded-full animate-ping"></span>
+                    <span class="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border border-night-900"></span>
+                </button>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display text-xl sm:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-100 tracking-wide">
+                            TUNG TUNG SAHUR AI
+                        </h1>
+                        <span class="bg-amber-500/20 text-amber-300 text-[10px] font-mono px-2 py-0.5 rounded-full border border-amber-500/30 uppercase font-semibold">ELI5 Mode</span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">Clear, simple answers to basic questions — explained so anyone can understand!</p>
+                </div>
+            </div>
+
+            <!-- Controls (Sound & API Key) -->
+            <div class="flex items-center gap-2">
+                <!-- Instrument Selector -->
+                <select id="instrumentSelect" onchange="switchInstrument(this.value)" class="bg-slate-800/80 text-xs font-medium text-amber-300 border border-slate-700 rounded-xl px-2.5 py-1.5 focus:outline-none cursor-pointer">
+                    <option value="kentongan">🪘 Wooden Kentongan</option>
+                    <option value="bedug">🥁 Deep Bedug Drum</option>
+                    <option value="gong">🔔 Sahur Brass Gong</option>
+                </select>
+
+                <!-- Sound Effect Toggle -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xs font-medium text-slate-300 border border-slate-700 transition-colors">
+                    <i data-lucide="volume-2" id="soundIcon" class="w-4 h-4 text-amber-400"></i>
+                    <span id="soundLabel" class="hidden md:inline">Tung Beats: ON</span>
+                </button>
+
+                <!-- Settings Modal Trigger -->
+                <button onclick="toggleSettingsModal()" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors" title="Settings / API Key">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 flex flex-col gap-4 overflow-hidden">
+        
+        <!-- Interactive Drum Hero Banner -->
+        <section class="bg-gradient-to-r from-slate-900/90 via-amber-950/40 to-slate-900/90 border border-amber-500/30 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xl backdrop-blur-sm">
+            <div class="flex items-center gap-4 text-center md:text-left">
+                <div class="relative cursor-pointer group" onclick="triggerSahurRhythm()">
+                    <div id="interactiveDrum" class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-tr from-amber-600 via-amber-500 to-yellow-400 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl drum-shadow hover:scale-105 active:scale-90 transition-transform duration-150 relative z-10 border-2 border-amber-200/50">
+                        🪘
+                    </div>
+                    <div id="drumRipple" class="absolute inset-0 bg-amber-400/30 rounded-2xl scale-100 opacity-0 transition-all duration-300 pointer-events-none"></div>
+                </div>
+                <div>
+                    <h2 class="font-display text-lg sm:text-xl font-bold text-amber-300 flex items-center justify-center md:justify-start gap-2">
+                        <span>Tung! Tung! Tung! Wake Up Your Mind!</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 max-w-xl mt-1 leading-relaxed">
+                        Got a question that sounds too tricky? Ask Sahur AI! We break down big science, tech, nature, math, and everyday life concepts into <b>plain English</b> with relatable metaphors.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Explanation Mode Switcher -->
+            <div class="flex items-center gap-1 bg-night-950/80 p-1.5 rounded-xl border border-amber-500/20 w-full md:w-auto justify-center">
+                <button onclick="setMode('eli5')" id="modeBtn-eli5" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-500 text-night-950 shadow-md">
+                    🧒 Like I'm 5
+                </button>
+                <button onclick="setMode('analogy')" id="modeBtn-analogy" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition-all">
+                    🍕 Metaphor
+                </button>
+                <button onclick="setMode('steps')" id="modeBtn-steps" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition-all">
+                    🪜 3-Step Simple
+                </button>
+            </div>
+        </section>
+
+        <!-- Chat Container -->
+        <div class="flex-1 bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-4 backdrop-blur-md min-h-[420px] max-h-[580px] shadow-2xl">
+            
+            <!-- Chat History Feed -->
+            <div id="chatFeed" class="flex-1 overflow-y-auto pr-2 space-y-4">
+                
+                <!-- Welcome Bot Message -->
+                <div class="flex items-start gap-3 animate-fade-in">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-night-950 font-bold text-lg flex-shrink-0 shadow-md border border-amber-300/40">
+                        🥁
+                    </div>
+                    <div class="flex-1 bg-slate-800/80 border border-amber-500/20 rounded-2xl rounded-tl-none p-4 text-slate-200 shadow-md">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="font-display font-bold text-amber-300 text-sm">Tung Sahur Assistant</span>
+                            <span class="text-[10px] font-mono text-slate-400">Just now</span>
+                        </div>
+                        <p class="text-sm leading-relaxed">
+                            <b>Tung! Tung! Tung!</b> Welcome! I'm here to answer any basic or tricky question in super simple words. No confusing jargon, no headaches!
+                        </p>
+                        <p class="text-sm mt-2 text-slate-300">
+                            Pick a quick topic below or type your own question in the box:
+                        </p>
+
+                        <!-- Quick Question Launcher Chips -->
+                        <div id="quickChipsContainer" class="mt-4 flex flex-wrap gap-2">
+                            <!-- Populated dynamically by JavaScript on page load -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Input Form Toolbar -->
+            <form id="chatForm" onsubmit="handleChatSubmit(event)" class="relative flex items-center gap-2 bg-slate-950/90 border border-amber-500/30 rounded-2xl p-2 shadow-inner">
+                <button type="button" onclick="playTungBeatSequence()" class="p-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 transition-all active:scale-95" title="Play Sahur Drum Beat">
+                    🥁
+                </button>
+
+                <!-- Voice Mic Input Button -->
+                <button type="button" id="micBtn" onclick="toggleSpeechRecognition()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all active:scale-95" title="Voice Input">
+                    <i data-lucide="mic" id="micIcon" class="w-4 h-4"></i>
+                </button>
+                
+                <input 
+                    type="text" 
+                    id="userInput" 
+                    placeholder="Ask any question (e.g. Why do we yawn when tired?)..." 
+                    class="flex-1 bg-transparent px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none"
+                    autocomplete="off"
+                    required
+                />
+
+                <button 
+                    type="submit" 
+                    id="sendBtn"
+                    class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-night-950 font-bold px-4 py-2.5 rounded-xl shadow-lg transition-all flex items-center gap-1.5 text-xs sm:text-sm hover:scale-102 active:scale-95"
+                >
+                    <span>Ask Sahur AI</span>
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-slate-800/80 bg-night-950 py-3 px-4 text-center text-xs text-slate-500">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>🪘 <b>Tung Tung Sahur AI</b> • Making big ideas simple for everyone</span>
+            <span class="text-slate-600 font-mono">Powered by Gemini 3 Flash API</span>
+        </div>
+    </footer>
+
+    <!-- Settings & API Key Modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-night-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-amber-500/30 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-amber-300 flex items-center gap-2">
+                    <i data-lucide="key" class="w-5 h-5 text-amber-400"></i>
+                    <span>Sahur AI Settings</span>
+                </h3>
+                <button onclick="toggleSettingsModal()" class="text-slate-400 hover:text-slate-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">
+                By default, this app connects seamlessly. If you wish to use your own Google Gemini API key, paste it below. It will be saved securely in your local browser storage.
+            </p>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Gemini API Key (Optional)</label>
+                <input 
+                    type="password" 
+                    id="customApiKey" 
+                    placeholder="AIzaSy..." 
+                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
+                />
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="saveApiKey()" class="bg-amber-500 hover:bg-amber-400 text-night-950 font-bold px-4 py-2 rounded-xl text-xs transition-colors">
+                    Save Key
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-slate-800 text-amber-300 border border-amber-500/40 px-4 py-2.5 rounded-xl shadow-2xl text-xs flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 z-50">
+        <i data-lucide="info" class="w-4 h-4 text-amber-400"></i>
+        <span id="toastMsg">Notification message</span>
+    </div>
+
+    <script>
+        /* Global State */
+        let currentMode = 'eli5'; 
+        let soundEnabled = true;
+        let currentInstrument = 'kentongan';
+        let chatHistory = [];
+        let audioCtx = null;
+        let speechRecognizer = null;
+        let isListening = false;
+
+        /* Randomized Quick Questions Pool */
+        const QUICK_QUESTIONS_POOL = [
+            "What is 12 multiplied by 12?",
+            "Why do cats purr?",
+            "How does WiFi send invisible signals?",
+            "Why is the sky blue?",
+            "How do heavy airplanes stay in the air?",
+            "How do plants eat sunlight?",
+            "What are stars made of?",
+            "Why do we yawn when tired?",
+            "How do touchscreens sense your finger?",
+            "How do microwaves heat food so fast?",
+            "Why does ice float on water?",
+            "Why do volcanoes erupt?",
+            "Why do leaves change color in autumn?",
+            "How do headphones play music?",
+            "What makes rain fall from clouds?",
+            "How does gravity work?",
+            "Why do we dream when we sleep?",
+            "How do computers think in 1s and 0s?",
+            "How do fish breathe underwater?",
+            "Why do rainbows appear after rain?"
+        ];
+
+        function renderRandomQuickQuestions() {
+            const container = document.getElementById('quickChipsContainer');
+            if (!container) return;
+
+            const shuffled = [...QUICK_QUESTIONS_POOL].sort(() => 0.5 - Math.random());
+            const selected = shuffled.slice(0, 4);
+
+            container.innerHTML = selected.map(q => `
+                <button type="button" onclick="selectQuickQuestion('${q.replace(/'/g, "\\'")}')" class="bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs px-2.5 py-1.5 rounded-xl transition-all hover:scale-105 active:scale-95 text-left flex items-center gap-1.5">
+                    <span>💡</span>
+                    <span>${escapeHtml(q)}</span>
+                </button>
+            `).join('');
+        }
+
+        /* Voice Recognition Setup & Audio Helpers */
+        function readTextAloud(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast("Text-to-speech not supported.");
+                return;
+            }
+            window.speechSynthesis.cancel();
+
+            const cleanText = text.replace(/<[^>]*>/g, '');
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.rate = 1.0;
+            utterance.pitch = 1.1;
+
+            playTungSound('high');
+            window.speechSynthesis.speak(utterance);
+            showToast("🔊 Reading explanation aloud...");
+        }
+
+        function trySolveMath(q) {
+            if (!q) return null;
+            let normalized = q.toLowerCase().replace(/[?!,]/g, ' ').trim();
+
+            const percMatch = normalized.match(/(\d+(?:\.\d+)?)\s*(?:%|percent)\s*of\s*(\d+(?:\.\d+)?)/i);
+            if (percMatch) {
+                const p = parseFloat(percMatch[1]);
+                const n = parseFloat(percMatch[2]);
+                const res = (p / 100) * n;
+                return {
+                    expr: `${p}% of ${n}`,
+                    result: res,
+                    explanation: `${p}% means ${p} out of every 100. Multiplying ${n} by ${p/100} gives ${res}.`
+                };
+            }
+
+            const sqrtMatch = normalized.match(/(?:square root of|sqrt)\s*(\d+(?:\.\d+)?)/i);
+            if (sqrtMatch) {
+                const n = parseFloat(sqrtMatch[1]);
+                const res = Math.sqrt(n);
+                return {
+                    expr: `√${n}`,
+                    result: res,
+                    explanation: `${res} × ${res} = ${n}, so the square root of ${n} is ${res}.`
+                };
+            }
+
+            let exprText = normalized
+                .replace(/\bmultiplied by\b|\btimes\b/gi, '*')
+                .replace(/(\d+)\s*[xX]\s*(\d+)/gi, '$1 * $2')
+                .replace(/\bdivided by\b|\bover\b/gi, '/')
+                .replace(/\bplus\b|\badded to\b/gi, '+')
+                .replace(/\bminus\b|\bsubtracted by\b|\btake away\b/gi, '-')
+                .replace(/\bsquared\b/gi, '^2')
+                .replace(/\bcubed\b/gi, '^3')
+                .replace(/\b(what|how|much|is|are|calculate|solve|evaluate|tell|me|equals?|the|value|of)\b/gi, '')
+                .replace(/=/g, '')
+                .trim();
+
+            exprText = exprText.replace(/\^/g, '**');
+
+            if (/^[\d\s\.\+\-\*\/\%\(\)]+$/.test(exprText) && /\d/.test(exprText)) {
+                try {
+                    const calcResult = Function(`"use strict"; return (${exprText})`)();
+                    if (typeof calcResult === 'number' && !isNaN(calcResult) && isFinite(calcResult)) {
+                        const cleanResult = Number.isInteger(calcResult) ? calcResult : parseFloat(calcResult.toFixed(4));
+                        const displayExpr = exprText.replace(/\*\*/g, '^').replace(/\*/g, ' × ').replace(/\//g, ' ÷ ').trim();
+                        return {
+                            expr: displayExpr,
+                            result: cleanResult,
+                            explanation: `When you calculate ${displayExpr}, you get ${cleanResult}.`
+                        };
+                    }
+                } catch (err) {}
+            }
+
+            return null;
+        }
+
+        function isGibberish(str) {
+            if (!str || typeof str !== 'string') return true;
+            const clean = str.trim().toLowerCase();
+            
+            const commonShort = new Set(['hi', 'yo', 'why', 'how', 'what', 'who', 'when', 'where', 'cat', 'dog', 'sun', 'sky', 'dna', 'ai', 'tv', 'car', 'ice', 'fly', 'run', 'sea', 'eye', 'ear', 'cow', 'pig', 'bee', 'ant', 'pie', 'art', 'law', 'god', 'top', 'box', 'cup', '67']);
+            if (clean.length <= 3) {
+                if (commonShort.has(clean) || !isNaN(clean)) return false;
+                if (/^[a-z]+$/i.test(clean) && !['a', 'i'].includes(clean)) return true;
+            }
+
+            const keyMashes = ['qwerty', 'asdfgh', 'zxcvbn', 'qwer', 'asdf', 'zxcv', 'dfgh', 'fghj', 'ghjk', 'hjkl', 'werty', 'ertyu', 'rtyui', 'tyuio', 'yuiop', 'xcvbn', 'vbnm'];
+            for (const mash of keyMashes) {
+                if (clean.includes(mash)) return true;
+            }
+
+            if (/[a-z]+[0-9]+[a-z]*/i.test(clean) && !/(co2|h2o|b12|mp3|mp4|3d|4k|5g|247|iphone|ps5|xbox|f1)/i.test(clean)) {
+                return true;
+            }
+
+            if (/(.)\1{4,}/.test(clean)) return true;
+
+            const words = clean.split(/\s+/);
+            let invalidWordCount = 0;
+
+            for (const word of words) {
+                const w = word.replace(/[^a-z]/gi, '');
+                if (w.length >= 4) {
+                    const vowels = (w.match(/[aeiouy]/gi) || []).length;
+                    const vowelRatio = vowels / w.length;
+                    
+                    if (vowelRatio < 0.15 && !/(html|http|https|ctrl|sqrt|flex|grid|json|xml|sync|async|myth|crypt|rhythm)/i.test(w)) {
+                        invalidWordCount++;
+                    }
+                    if (/[bcdfghjklmnpqrstvwxz]{5,}/i.test(w) && !/schm|stren|throu|tsw/i.test(w)) {
+                        invalidWordCount++;
+                    }
+                }
+            }
+
+            if (invalidWordCount > 0 && words.length <= 2) {
+                return true;
+            }
+
+            return false;
+        }
+
+        function generateLocalFallback(question) {
+            const q = question.toLowerCase().trim();
+
+            // 1. Math Evaluator
+            const mathResult = trySolveMath(question);
+            if (mathResult) {
+                return `<b>Tung! Tung! Sahur! Math Time! 🧮</b><br><br>` +
+                       `<div class="bg-amber-500/10 border border-amber-500/30 p-3 rounded-xl text-center text-lg font-bold text-amber-300 mb-3">` +
+                       `${mathResult.expr} = <span class="text-emerald-400 font-extrabold text-xl">${mathResult.result}</span>` +
+                       `</div>` +
+                       `• <b>How it works:</b> ${mathResult.explanation}<br><br>` +
+                       `<b>Quick Takeaway:</b> ${mathResult.expr} equals <b>${mathResult.result}</b>! 🥁`;
+            }
+
+            // 2. Gibberish Warning
+            if (isGibberish(q)) {
+                return `<b>Tung! Tung! Sahur! 🥁 Whoops! That looks like secret drum code or key mashing!</b><br><br>` +
+                       `I couldn't find any real words or math problems in <i>"${escapeHtml(question)}"</i>.<br><br>` +
+                       `<b>Try asking me about any of these fun topics:</b><br>` +
+                       `• 🥱 <i>Why do we yawn when tired?</i><br>` +
+                       `• 🛩️ <i>How do heavy airplanes stay in the air?</i><br>` +
+                       `• 🌌 <i>Why is the sky blue?</i><br>` +
+                       `• 🌋 <i>Why do volcanoes erupt?</i><br>` +
+                       `• 📱 <i>How do touchscreens sense your finger?</i>`;
+            }
+
+            // 3. Direct Number Analysis
+            if (!isNaN(q) && q !== '') {
+                const num = parseInt(q, 10);
+                return analyzeNumberFallback(num);
+            }
+
+            // 4. Detailed Local Knowledge Base Topics
+
+            // Yawning & Fatigue
+            if (q.includes('yawn') || q.includes('yawning') || q.includes('tired')) {
+                return "<b>Tung! Tung! Sahur! Why Do We Yawn When Tired? 🥱</b><br><br>" +
+                       "• <b>Brain Cooling Radiator:</b> When you get sleepy or bored, your brain slows down and actually warms up like a hard-working computer processor! A deep yawn pulls in a giant gulp of cool air, lowering the temperature of blood flowing to your brain.<br>" +
+                       "• <b>Wake-Up Muscle Stretch:</b> Yawning stretches your face, jaw, and neck muscles, which speeds up your heart rate and boosts blood circulation to make you feel more alert.<br>" +
+                       "• <b>Why Yawning is Contagious:</b> Seeing someone yawn (or even reading about yawning!) activates 'mirror neurons' in your brain that unconsciously copy social actions!<br><br>" +
+                       "<b>Quick Takeaway:</b> Yawning is your body's built-in fan and stretch routine to cool off your brain and help you stay awake! 🥁";
+            }
+
+            // Sky Color
+            if (q.includes('sky') && (q.includes('blue') || q.includes('color'))) {
+                return "<b>Tung! Tung! Sahur! Why is the Sky Blue? 🌌</b><br><br>" +
+                       "• <b>Light from the Sun:</b> Sunlight looks white, but it's actually made of all the colors of the rainbow combined!<br>" +
+                       "• <b>Scattering Sunlight (Rayleigh Scattering):</b> Light travels in waves. Blue light travels in short, tiny waves. When sunlight enters Earth's atmosphere, gases in the air bounce and scatter blue light in every direction much more than red or yellow light.<br>" +
+                       "• <b>Why Sunsets are Red:</b> When the sun goes down, light travels through much more air, scattering away the blue and letting red and orange reach your eyes!<br><br>" +
+                       "<b>Quick Takeaway:</b> The sky is blue because Earth's atmosphere scatters short blue light waves everywhere! 🥁";
+            }
+
+            // Airplanes & Flight
+            if (q.includes('airplane') || q.includes('plane') || q.includes('fly') || q.includes('flight')) {
+                return "<b>Tung! Tung! Sahur! How Heavy Airplanes Stay Up! 🛩️</b><br><br>" +
+                       "• <b>Special Wing Shape (Aerofoil):</b> Airplane wings are curved on top and flatter on the bottom.<br>" +
+                       "• <b>The Magic of Lift:</b> As the engine pushes the plane forward fast, air rushes over the top curved wing faster than underneath. This creates lower pressure above the wing and high pressure below, pushing the giant plane up into the sky!<br>" +
+                       "• <b>4 Forces of Flight:</b> Thrust (engine forward) vs Drag (wind friction), and Lift (wings up) vs Gravity (pull down). When Lift beat Gravity, you fly!<br><br>" +
+                       "<b>Quick Takeaway:</b> Curving air over shaped wings creates upward 'Lift' that carries heavy planes into the sky! 🥁";
+            }
+
+            // Stars & Sun
+            if (q.includes('star') || q.includes('stars') || (q.includes('sun') && !q.includes('flower'))) {
+                return "<b>Tung! Tung! Sahur! What are Stars Made Of? 🌟</b><br><br>" +
+                       "• <b>Giant Gas Balls:</b> Stars are massive spinning spheres of super hot glowing gas, mostly <b>Hydrogen</b> and <b>Helium</b>.<br>" +
+                       "• <b>Nuclear Engine:</b> At the core of a star, intense gravity crushes hydrogen atoms together to form helium. This reaction (nuclear fusion) generates tremendous light and heat!<br>" +
+                       "• <b>Our Sun:</b> The Sun is simply the closest star to Earth—about 93 million miles away!<br><br>" +
+                       "<b>Quick Takeaway:</b> Stars are cosmic nuclear powerhouses burning hydrogen gas into light and heat! 🥁";
+            }
+
+            // Touchscreens
+            if (q.includes('touchscreen') || q.includes('touch screen') || q.includes('screen') && q.includes('finger')) {
+                return "<b>Tung! Tung! Sahur! How Touchscreens Sense Your Finger! 📱</b><br><br>" +
+                       "• <b>Electrical Grid:</b> Phone screens have an invisible layer of electrical grid lines holding tiny electrical charges.<br>" +
+                       "• <b>Human Electricity:</b> Your body naturally conducts electricity! When your fingertip touches the glass, it absorbs a tiny bit of that electrical charge at that exact spot.<br>" +
+                       "• <b>Location Sensor:</b> The phone's brain detects where the charge dropped and translates it into a click, swipe, or tap!<br><br>" +
+                       "<b>Quick Takeaway:</b> Your fingers conduct electricity, breaking a microscopic electrical grid on screen glass! 🥁";
+            }
+
+            // Microwaves
+            if (q.includes('microwave') || q.includes('heat food')) {
+                return "<b>Tung! Tung! Sahur! How Microwaves Warm Food Fast! 🍿</b><br><br>" +
+                       "• <b>Invisible Energy Waves:</b> Microwaves release invisible radio-like energy waves that pass straight through glass and paper.<br>" +
+                       "• <b>Dancing Water Molecules:</b> Almost all food contains water molecules. These energy waves cause water molecules inside the food to wiggle and vibrate millions of times per second!<br>" +
+                       "• <b>Friction = Heat:</b> Just like rubbing your hands together creates warmth, vibrating water molecules generate heat friction that cooks food from the inside out!<br><br>" +
+                       "<b>Quick Takeaway:</b> Microwaves make water molecules inside food dance super fast to generate heat friction! 🥁";
+            }
+
+            // Ice Floating
+            if (q.includes('ice') && (q.includes('float') || q.includes('water'))) {
+                return "<b>Tung! Tung! Sahur! Why Ice Floats on Water! 🧊</b><br><br>" +
+                       "• <b>Molecular Expansion:</b> Most substances shrink and get heavier when they freeze. But liquid water does something magical when freezing—it expands!<br>" +
+                       "• <b>Crystal Cage Structure:</b> As water freezes into ice, its molecules lock into a hexagonal pattern with empty air space between them.<br>" +
+                       "• <b>Less Dense:</b> Because ice takes up more space with the same mass, it becomes 9% lighter (less dense) than liquid water, so it floats on top!<br><br>" +
+                       "<b>Quick Takeaway:</b> Water expands as it freezes into ice, making it lighter than liquid water! 🥁";
+            }
+
+            // Volcanoes
+            if (q.includes('volcano') || q.includes('eruption') || q.includes('lava')) {
+                return "<b>Tung! Tung! Sahur! Why Volcanoes Erupt! 🌋</b><br><br>" +
+                       "• <b>Underground Heat:</b> Miles deep beneath Earth's crust, rock is so hot it melts into thick liquid called <b>magma</b>.<br>" +
+                       "• <b>Pressure Build-up:</b> Magma traps dissolved gases (like carbon dioxide and steam). As more magma gathers, pressure builds up like shaking a warm bottle of soda!<br>" +
+                       "• <b>The Blast:</b> When the pressure gets too high, magma blasts out of cracks in Earth's crust as liquid <b>lava</b>, ash, and gas!<br><br>" +
+                       "<b>Quick Takeaway:</b> Volcanoes erupt when trapped gas and melted rock build up so much pressure they burst through Earth's surface! 🥁";
+            }
+
+            // Autumn Leaves
+            if (q.includes('leaf') || q.includes('leaves') || q.includes('autumn') || q.includes('fall')) {
+                return "<b>Tung! Tung! Sahur! Why Leaves Change Color in Autumn! 🍂</b><br><br>" +
+                       "• <b>Green Chlorophyll:</b> During spring and summer, leaves are full of green pigment called chlorophyll that turns sunlight into tree food.<br>" +
+                       "• <b>Winter Prep:</b> In autumn, days grow shorter and colder. Trees prepare for winter sleep by shutting down their food factories and stopping green chlorophyll production.<br>" +
+                       "• <b>Hidden Colors Revealed:</b> As the green fades away, yellow, orange (carotenoids), and red (anthocyanins) pigments that were hidden all summer finally shine through!<br><br>" +
+                       "<b>Quick Takeaway:</b> When trees rest for winter, green chlorophyll fades and reveals hidden bright autumn colors! 🥁";
+            }
+
+            // Headphones & Music
+            if (q.includes('headphone') || q.includes('speaker') || q.includes('sound')) {
+                return "<b>Tung! Tung! Sahur! How Headphones Play Music! 🎧</b><br><br>" +
+                       "• <b>Electrical Signals:</b> Your phone sends tiny electrical pulses along speaker wires matching the beats of a song.<br>" +
+                       "• <b>Electromagnet & Cone:</b> Inside headphones, an electromagnet pulls and pushes a thin flexible plastic membrane back and forth thousands of times per second.<br>" +
+                       "• <b>Air Vibrations:</b> This moving membrane pushes air particles, creating sound waves that travel into your ear drum!<br><br>" +
+                       "<b>Quick Takeaway:</b> Headphones turn electrical song signals into air vibrations that your ears hear as music! 🥁";
+            }
+
+            // Rain & Clouds
+            if (q.includes('rain') || q.includes('cloud')) {
+                return "<b>Tung! Tung! Sahur! How Rain Falls from Clouds! 🌧️</b><br><br>" +
+                       "• <b>Evaporation:</b> The sun heats lakes and oceans, turning liquid water into invisible water vapor gas that rises into the sky.<br>" +
+                       "• <b>Cloud Formation:</b> High up where it's cold, water gas cools down and turns back into tiny water droplets (condensation), forming fluffy clouds.<br>" +
+                       "• <b>Rainfall:</b> Inside the cloud, tiny droplets bump into each other and combine. When drops get too heavy for wind to hold up, gravity pulls them down as rain!<br><br>" +
+                       "<b>Quick Takeaway:</b> Water evaporates up, forms clouds, combines into heavy drops, and falls back down as rain! 🥁";
+            }
+
+            // Dreams & Sleep
+            if (q.includes('dream') || q.includes('sleep')) {
+                return "<b>Tung! Tung! Sahur! Why We Dream When Sleeping! 🌙</b><br><br>" +
+                       "• <b>Brain Filing System:</b> While your body sleeps, your brain stays busy filing memories, emotions, and things you learned during the day.<br>" +
+                       "• <b>REM Stage Sleep:</b> Most vivid dreams happen during Rapid Eye Movement (REM) sleep, when brain activity looks almost like you're wide awake!<br>" +
+                       "• <b>Random Movie Mix:</b> Dreams are like your brain weaving random memories, hopes, and thoughts into creative nighttime movies.<br><br>" +
+                       "<b>Quick Takeaway:</b> Dreams are your brain's night shift—organizing memories and thoughts into mini internal movies! 🥁";
+            }
+
+            // Cell Biology
+            if (q.includes('mitochondria') || q.includes('mitochondrion')) {
+                return "<b>Tung! Tung! Sahur! What is a Mitochondria? 🔋</b><br><br>" +
+                       "• <b>The Powerhouse of the Cell:</b> Mitochondria are tiny organelles inside your body's cells that act like microscopic power plants!<br>" +
+                       "• <b>How It Works:</b> They take the nutrients from the food you eat (sugars & fats) and combine them with oxygen to generate chemical energy called <b>ATP</b>.<br>" +
+                       "• <b>Why It Matters:</b> Every single movement you make, every thought in your brain, and every heartbeat is powered by mitochondria!<br><br>" +
+                       "<b>Quick Takeaway:</b> Mitochondria turn food + oxygen into cellular battery power to keep you alive! 🥁";
+            }
+            if (q.includes('dna') || q.includes('gene') || q.includes('genome')) {
+                return "<b>Tung! Tung! Sahur! What is DNA? 🧬</b><br><br>" +
+                       "• <b>The Life Instruction Manual:</b> DNA (Deoxyribonucleic Acid) is a long, twisted ladder-shaped molecule inside your cells that holds all the instructions for building and operating your body.<br>" +
+                       "• <b>4-Letter Code:</b> It uses four chemical bases (A, T, C, G) like an alphabet to spell out recipes for your eye color, height, and blood type.<br><br>" +
+                       "<b>Quick Takeaway:</b> DNA is the master blueprint that makes you uniquely you! 🥁";
+            }
+            if (q.includes('cell') && !q.includes('phone')) {
+                return "<b>Tung! Tung! Sahur! What are Cells? 🔬</b><br><br>" +
+                       "• <b>Building Blocks of Life:</b> Cells are the smallest living units that make up all plants, animals, and humans.<br>" +
+                       "• <b>Mini Factories:</b> Each cell contains tiny structures (organelles like mitochondria and nucleus) that carry out special jobs like making energy, copying DNA, and fighting off germs.<br><br>" +
+                       "<b>Quick Takeaway:</b> You are made of trillions of microscopic living cells working as a team! 🥁";
+            }
+            if (q.includes('photosynthesis') || q.includes('plant food')) {
+                return "<b>Tung! Tung! Sahur! How Photosynthesis Works 🌿</b><br><br>" +
+                       "• <b>Solar Powered Kitchen:</b> Plants use green pigment in their leaves (chlorophyll) to trap sunlight energy.<br>" +
+                       "• <b>The Recipe:</b> They combine carbon dioxide from the air with water from their roots to cook up glucose (sugar food) and release fresh oxygen into the air for us to breathe!<br><br>" +
+                       "<b>Quick Takeaway:</b> Plants turn sunlight + air + water into food and clean breathable oxygen! 🥁";
+            }
+            if (q.includes('heart') || q.includes('blood') || q.includes('pump')) {
+                return "<b>Tung! Tung! Sahur! How Your Heart Works ❤️</b><br><br>" +
+                       "• <b>Super Muscle Pump:</b> Your heart is a muscular pump about the size of your fist that beats ~100,000 times a day.<br>" +
+                       "• <b>Oxygen Delivery:</b> It pumps blood through blood vessels to deliver oxygen and nutrients to every cell in your body, then picks up carbon dioxide waste to filter out.<br><br>" +
+                       "<b>Quick Takeaway:</b> Your heart is an engine that keeps oxygen flowing to all your cells nonstop! 🥁";
+            }
+            if (q.includes('brain') || q.includes('neuron') || q.includes('thought')) {
+                return "<b>Tung! Tung! Sahur! How Your Brain Works 🧠</b><br><br>" +
+                       "• <b>The Control Center:</b> Your brain contains nearly 86 billion special nerve cells called neurons.<br>" +
+                       "• <b>Electrical Signals:</b> Neurons send tiny electrical impulses back and forth to control your memories, feelings, senses, and movements in milliseconds!<br><br>" +
+                       "<b>Quick Takeaway:</b> Your brain is an organic supercomputer sending electrical signals throughout your body! 🥁";
+            }
+
+            // Civics
+            if (q.includes('oligarchy') || q.includes('oligarch')) {
+                return "<b>Tung! Tung! Sahur! What is an Oligarchy? 👑</b><br><br>" +
+                       "• <b>Rule by the Few:</b> An oligarchy is a form of government where power is held by a very small, powerful group of wealthy individuals or elite families.<br>" +
+                       "• <b>How It Differs:</b> Unlike a democracy where all citizens vote, in an oligarchy, the ruling elite make all decisions to benefit themselves.<br><br>" +
+                       "<b>Quick Takeaway:</b> An oligarchy is when a tiny club of rich or powerful people controls a whole country! 🥁";
+            }
+            if (q.includes('democracy') || q.includes('vote') || q.includes('election')) {
+                return "<b>Tung! Tung! Sahur! What is a Democracy? 🗳️</b><br><br>" +
+                       "• <b>Power to the People:</b> Democracy comes from Greek words meaning 'rule by the people'. Citizens choose their leaders and vote on important laws.<br>" +
+                       "• <b>Equal Rights:</b> Everyone gets an equal voice and vote, ensuring power is shared fairly rather than held by one king or dictator.<br><br>" +
+                       "<b>Quick Takeaway:</b> Democracy means everyone gets a vote to decide how their community is run! 🥁";
+            }
+
+            // Physics & Space
+            if (q.includes('black hole') || q.includes('event horizon')) {
+                return "<b>Tung! Tung! Sahur! What is a Black Hole? 🕳️</b><br><br>" +
+                       "• <b>Cosmic Gravity Trap:</b> A black hole is a spot in space where so much mass is squeezed into a tiny point that its gravity is insanely strong.<br>" +
+                       "• <b>Nothing Escapes:</b> Gravity is so strong that nothing—not even light—can fly away once it crosses the invisible border called the event horizon.<br><br>" +
+                       "<b>Quick Takeaway:</b> A black hole is a super-dense gravity monster that traps everything nearby! 🥁";
+            }
+            if (q.includes('gravity') || q.includes('weight')) {
+                return "<b>Tung! Tung! Sahur! What is Gravity? 🍏</b><br><br>" +
+                       "• <b>Invisible Pull:</b> Gravity is an attractive force that pulls any two objects in the universe toward each other.<br>" +
+                       "• <b>Massive Objects:</b> The bigger an object is, the stronger its pull! Because Earth is huge, its gravity pulls us down so we don't float into space.<br><br>" +
+                       "<b>Quick Takeaway:</b> Gravity is Earth's invisible magnet holding everything safely on the ground! 🥁";
+            }
+            if (q.includes('atom') || q.includes('molecule') || q.includes('proton') || q.includes('electron')) {
+                return "<b>Tung! Tung! Sahur! What are Atoms? ⚛️</b><br><br>" +
+                       "• <b>Universal Building Blocks:</b> Everything you touch—water, air, rocks, your phone—is made of tiny particles called atoms.<br>" +
+                       "• <b>Atomic Parts:</b> An atom has a heavy center (nucleus) made of protons and neutrons, with tiny electrons orbiting around it like mini planets.<br><br>" +
+                       "<b>Quick Takeaway:</b> Atoms are microscopic Lego bricks that build everything in the universe! 🥁";
+            }
+
+            // Animals
+            if (q.includes('cat') || q.includes('purr') || q.includes('feline')) {
+                return "<b>Tung! Tung! Sahur! Why Cats Purr & See in the Dark: 🐱</b><br><br>" +
+                       "• <b>Purring Power:</b> Cats purr by vibrating their throat muscles when feeling happy, relaxed, or when healing themselves!<br>" +
+                       "• <b>Night Vision:</b> Their eyes have a mirror-like layer called the <i>tapetum lucidum</i> that reflects light like tiny cat headlights!<br><br>" +
+                       "<b>Quick Takeaway:</b> Cats purr to communicate comfort and use built-in eye mirrors to see in low light! 🥁";
+            }
+            if (q.includes('dog') || q.includes('bark') || q.includes('puppy') || q.includes('sniff')) {
+                return "<b>Tung! Tung! Sahur! Why Dogs Have Super Smell & Bark: 🐶</b><br><br>" +
+                       "• <b>Super Nose:</b> Dogs have up to 300 million scent receptors (humans only have 6 million!), allowing them to 'see' the world through smells.<br>" +
+                       "• <b>Barking:</b> Barking is a dog's doorbell system to alert their pack or share excitement!<br><br>" +
+                       "<b>Quick Takeaway:</b> Dogs experience the world through an ultra-sensitive sense of smell and bark to communicate! 🥁";
+            }
+            if (q.includes('bird') || q.includes('feather') || q.includes('nest') || q.includes('sing')) {
+                return "<b>Tung! Tung! Sahur! How Birds Fly & Sing: 🐦</b><br><br>" +
+                       "• <b>Hollow Bones:</b> Birds have super lightweight, hollow bones filled with air pockets so they aren't heavy.<br>" +
+                       "• <b>Feather Wings:</b> Their curved feathers trap air to lift them high, while songs let them talk across long distances.<br><br>" +
+                       "<b>Quick Takeaway:</b> Hollow bones + feather wings = effortless flying and singing in the sky! 🥁";
+            }
+            if (q.includes('fish') || q.includes('gill') || q.includes('underwater') || q.includes('swim')) {
+                return "<b>Tung! Tung! Sahur! How Fish Breathe Underwater: 🐟</b><br><br>" +
+                       "• <b>Gills vs Lungs:</b> Instead of lungs, fish use feathery <b>gills</b> on the sides of their heads.<br>" +
+                       "• <b>Oxygen Extraction:</b> As water flows over their gills, tiny blood vessels absorb dissolved oxygen gas directly from the water.<br><br>" +
+                       "<b>Quick Takeaway:</b> Gills act like underwater filters that extract breathable oxygen right out of water! 🥁";
+            }
+
+            // Tech & Environment
+            if (q.includes('binary') || q.includes('bit') || q.includes('transistor')) {
+                return "<b>Tung! Tung! Sahur! How Computers Think in 1s & 0s: 💻</b><br><br>" +
+                       "• <b>Tiny Switches:</b> Computers don't know English—they only have billions of microscopic light switches called transistors.<br>" +
+                       "• <b>On vs Off:</b> 1 means switch ON 💡 and 0 means switch OFF 🌑. Flickering these switches fast creates videos, games, and text!<br><br>" +
+                       "<b>Quick Takeaway:</b> Computers use billions of super-fast 1 (ON) and 0 (OFF) switches! 🥁";
+            }
+            if (q.includes('wifi') || q.includes('router')) {
+                return "<b>Tung! Tung! Sahur! How WiFi Works: 📶</b><br><br>" +
+                       "• <b>Invisible Light Flashes:</b> WiFi routers send radio waves through the air that flash billions of times per second like secret code.<br>" +
+                       "• <b>Antenna Catch:</b> Your phone's tiny antenna catches these invisible flashes and turns them into web pages and videos!<br><br>" +
+                       "<b>Quick Takeaway:</b> WiFi is secret code flashed through the air using radio waves! 🥁";
+            }
+            if (q.includes('thunder') || q.includes('lightning') || q.includes('storm')) {
+                return "<b>Tung! Tung! Sahur! Thunder & Lightning Explained: ⚡</b><br><br>" +
+                       "• <b>Static Spark:</b> Ice crystals rubbing together inside storm clouds build up huge static electricity until a giant spark (lightning) jumps to Earth.<br>" +
+                       "• <b>Sonic Boom:</b> Lightning heats air to 50,000°F instantly! The air explodes outward, making the booming crash we hear as thunder.<br><br>" +
+                       "<b>Quick Takeaway:</b> Lightning is a giant sky spark, and thunder is the sound of exploding hot air! 🥁";
+            }
+            if (q.includes('rainbow')) {
+                return "<b>Tung! Tung! Sahur! How Rainbows Appear: 🌈</b><br><br>" +
+                       "• <b>Light Prism:</b> Raindrops act like tiny glass prisms. When white sunlight passes through a raindrop, it bends and splits into red, orange, yellow, green, blue, indigo, and violet.<br><br>" +
+                       "<b>Quick Takeaway:</b> Rainbows form when millions of raindrops bend sunlight into a giant colorful sky bow! 🥁";
+            }
+
+            // 5. Dynamic Smart Fallback for Unlisted Topics
+            const stopWords = new Set(['why', 'how', 'what', 'when', 'where', 'who', 'does', 'do', 'is', 'are', 'can', 'a', 'an', 'the', 'of', 'in', 'on', 'for', 'to', 'with', 'about', 'my', 'your', 'tell', 'me']);
+            const words = q.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 1 && !stopWords.has(w));
+            const mainTopic = words.length > 0 ? words.join(' ') : escapeHtml(question);
+
+            if (currentMode === 'analogy') {
+                return `<b>Tung! Tung! Sahur! Metaphor breakdown of "${escapeHtml(mainTopic)}":</b><br><br>` +
+                       `Think of <b>${escapeHtml(mainTopic)}</b> like a team effort where each individual part has a specific role!<br><br>` +
+                       `• <b>The Input:</b> Something starts the process (like turning an ignition key or hitting a play button).<br>` +
+                       `• <b>The Process:</b> Core rules or components interact step-by-step.<br>` +
+                       `• <b>The Output:</b> The system achieves its purpose efficiently!<br><br>` +
+                       `<b>Quick Takeaway:</b> ${escapeHtml(mainTopic)} works when every part carries out its assigned job! 🥁`;
+            } else if (currentMode === 'steps') {
+                return `<b>Tung! Tung! Sahur! 3-Step Simple Guide to "${escapeHtml(mainTopic)}":</b><br><br>` +
+                       `1. <b>The Trigger:</b> An action or force initiates the concept.<br>` +
+                       `2. <b>The Mechanism:</b> Key components or rules go to work behind the scenes.<br>` +
+                       `3. <b>The Result:</b> The expected outcome is produced clearly.<br><br>` +
+                       `<b>Quick Takeaway:</b> ${escapeHtml(mainTopic)} is super clear when broken into 3 simple steps! 🥁`;
+            } else {
+                return `<b>Tung! Tung! Sahur! Exploring "${escapeHtml(mainTopic)}":</b><br><br>` +
+                       `• <b>Core Concept:</b> ${escapeHtml(mainTopic)} is a fundamental topic in science, technology, nature, or human society.<br>` +
+                       `• <b>How It Functions:</b> It relies on consistent natural or logical rules that govern how its parts interact.<br>` +
+                       `• <b>Why It Matters:</b> Understanding this gives us valuable insight into how the world around us works!<br><br>` +
+                       `<b>Quick Takeaway:</b> ${escapeHtml(mainTopic)} is best understood by looking at its basic components! 🥁`;
+            }
+        }
+
+        function selectQuickQuestion(questionText) {
+            document.getElementById('userInput').value = questionText;
+            handleChatSubmit();
+        }
+
+        /* Web Audio API Sound Synthesizer */
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function switchInstrument(val) {
+            currentInstrument = val;
+            playTungSound('medium');
+            showToast(`Instrument set to: ${val.toUpperCase()}`);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const soundLabel = document.getElementById('soundLabel');
+            if (soundLabel) {
+                soundLabel.innerText = soundEnabled ? 'Tung Beats: ON' : 'Tung Beats: OFF';
+            }
+            showToast(soundEnabled ? 'Sound effects enabled 🔔' : 'Sound muted 🔇');
+        }
+
+        function playTungBeatSequence() {
+            if (!soundEnabled) return;
+            const rhythm = [
+                { pitch: 'low', delay: 0 },
+                { pitch: 'low', delay: 200 },
+                { pitch: 'high', delay: 400 },
+                { pitch: 'medium', delay: 700 },
+                { pitch: 'high', delay: 900 }
+            ];
+            rhythm.forEach(item => {
+                setTimeout(() => playTungSound(item.pitch), item.delay);
+            });
+            showToast("🥁 Playing Sahur drum beat!");
+        }
+
+        function triggerSahurRhythm() {
+            playTungBeatSequence();
+            const drumRipple = document.getElementById('drumRipple');
+            if (drumRipple) {
+                drumRipple.classList.remove('opacity-0', 'scale-100');
+                drumRipple.classList.add('opacity-100', 'scale-125');
+                setTimeout(() => {
+                    drumRipple.classList.remove('opacity-100', 'scale-125');
+                    drumRipple.classList.add('opacity-0', 'scale-100');
+                }, 400);
+            }
+        }
+
+        function playTungSound(pitch = 'medium') {
+            if (!soundEnabled) return;
+
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                if (currentInstrument === 'kentongan') {
+                    const baseFreq = pitch === 'high' ? 680 : pitch === 'low' ? 380 : 520;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(baseFreq, now);
+                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.45, now + 0.18);
+                    gain.gain.setValueAtTime(0.7, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                } else if (currentInstrument === 'bedug') {
+                    const baseFreq = pitch === 'high' ? 140 : pitch === 'low' ? 80 : 110;
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(baseFreq, now);
+                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.3, now + 0.35);
+                    gain.gain.setValueAtTime(0.9, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                } else if (currentInstrument === 'gong') {
+                    const baseFreq = pitch === 'high' ? 880 : pitch === 'low' ? 440 : 660;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(baseFreq, now);
+                    gain.gain.setValueAtTime(0.5, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+                }
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.8);
+
+                const drumEl = document.getElementById('interactiveDrum');
+                if (drumEl) {
+                    drumEl.classList.remove('animate-drum-bounce');
+                    void drumEl.offsetWidth;
+                    drumEl.classList.add('animate-drum-bounce');
+                }
+            } catch (err) {
+                console.warn('Audio playback error:', err);
+            }
+        }
+
+        function toggleSpeechRecognition() {
+            const micBtn = document.getElementById('micBtn');
+
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                showToast("Voice recognition not supported in this browser.");
+                return;
+            }
+
+            if (isListening) {
+                if (speechRecognizer) speechRecognizer.stop();
+                isListening = false;
+                micBtn.classList.remove('bg-red-500', 'text-white', 'animate-pulse');
+                micBtn.classList.add('bg-slate-800', 'text-slate-300');
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            speechRecognizer = new SpeechRecognition();
+            speechRecognizer.continuous = false;
+            speechRecognizer.interimResults = false;
+            speechRecognizer.lang = 'en-US';
+
+            speechRecognizer.onstart = () => {
+                isListening = true;
+                micBtn.classList.remove('bg-slate-800', 'text-slate-300');
+                micBtn.classList.add('bg-red-500', 'text-white', 'animate-pulse');
+                showToast("Listening... Speak your question now!");
+            };
+
+            speechRecognizer.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('userInput').value = transcript;
+                showToast(`Heard: "${transcript}"`);
+            };
+
+            speechRecognizer.onerror = (event) => {
+                showToast("Voice recognition error: " + event.error);
+                isListening = false;
+                micBtn.classList.remove('bg-red-500', 'text-white', 'animate-pulse');
+                micBtn.classList.add('bg-slate-800', 'text-slate-300');
+            };
+
+            speechRecognizer.onend = () => {
+                isListening = false;
+                micBtn.classList.remove('bg-red-500', 'text-white', 'animate-pulse');
+                micBtn.classList.add('bg-slate-800', 'text-slate-300');
+            };
+
+            speechRecognizer.start();
+        }
+
+        async function triggerQuizForTopic(questionContext) {
+            appendMessage('user', `Quiz me on: "${questionContext.slice(0, 50)}..."!`);
+            appendLoadingIndicator();
+
+            const quizPrompt = `Generate a simple, fun 1-question multiple choice quiz with 3 options (A, B, C) based on this topic: "${questionContext}". Keep it simple for an average person. Indicate the correct answer at the end in bold.`;
+            const quizResponse = await fetchGeminiExplanation(quizPrompt);
+
+            removeLoadingIndicator();
+            appendMessage('bot', quizResponse);
+            playTungSound('high');
+        }
+
+        function appendMessage(role, text) {
+            const chatFeed = document.getElementById('chatFeed');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'flex items-start gap-3 animate-fade-in';
+
+            const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const msgId = 'msg-' + Date.now();
+
+            if (role === 'user') {
+                msgDiv.innerHTML = `
+                    <div class="flex-1 flex flex-col items-end">
+                        <div class="bg-gradient-to-r from-amber-500 to-amber-600 text-night-950 font-medium rounded-2xl rounded-tr-none p-3.5 max-w-lg shadow-md text-sm">
+                            ${escapeHtml(text)}
+                        </div>
+                        <span class="text-[10px] font-mono text-slate-500 mt-1">${timeStr}</span>
+                    </div>
+                    <div class="w-9 h-9 rounded-xl bg-slate-700 flex items-center justify-center text-slate-200 font-bold text-sm flex-shrink-0 border border-slate-600">
+                        👤
+                    </div>
+                `;
+            } else {
+                msgDiv.innerHTML = `
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-night-950 font-bold text-lg flex-shrink-0 shadow-md border border-amber-300/40">
+                        🥁
+                    </div>
+                    <div class="flex-1 bg-slate-800/80 border border-amber-500/20 rounded-2xl rounded-tl-none p-4 text-slate-200 shadow-md">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="font-display font-bold text-amber-300 text-sm">Tung Sahur Assistant</span>
+                            <span class="text-[10px] font-mono text-slate-400">${timeStr}</span>
+                        </div>
+                        <div id="${msgId}" class="text-sm leading-relaxed space-y-2">
+                            ${formatBotResponse(text)}
+                        </div>
+                        
+                        <!-- Interactive Action Toolbar -->
+                        <div class="mt-3 pt-2 border-t border-slate-700/60 flex items-center gap-2 flex-wrap">
+                            <button onclick="readTextAloud(document.getElementById('${msgId}').innerText)" class="text-xs bg-slate-700/80 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg flex items-center gap-1 transition-colors">
+                                🔊 Read Aloud
+                            </button>
+                            <button onclick="triggerQuizForTopic(document.getElementById('${msgId}').innerText)" class="text-xs bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/30 px-2.5 py-1 rounded-lg flex items-center gap-1 transition-colors">
+                                ❓ Quiz Me!
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            chatFeed.appendChild(msgDiv);
+            chatFeed.scrollTop = chatFeed.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function appendLoadingIndicator() {
+            const chatFeed = document.getElementById('chatFeed');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'loadingIndicator';
+            loadingDiv.className = 'flex items-start gap-3 animate-fade-in';
+            loadingDiv.innerHTML = `
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-night-950 font-bold text-lg flex-shrink-0 shadow-md border border-amber-300/40">
+                    🥁
+                </div>
+                <div class="bg-slate-800/80 border border-amber-500/20 rounded-2xl rounded-tl-none p-4 text-amber-300 text-xs flex items-center gap-2">
+                    <span class="animate-spin text-base">🥁</span>
+                    <span>Tung! Tung! Sahur AI is cooking up a simple explanation...</span>
+                </div>
+            `;
+            chatFeed.appendChild(loadingDiv);
+            chatFeed.scrollTop = chatFeed.scrollHeight;
+        }
+
+        function removeLoadingIndicator() {
+            const indicator = document.getElementById('loadingIndicator');
+            if (indicator) indicator.remove();
+        }
+
+        async function handleChatSubmit(e) {
+            if (e) e.preventDefault();
+            const inputEl = document.getElementById('userInput');
+            const query = inputEl.value.trim();
+            if (!query) return;
+
+            inputEl.value = '';
+            appendMessage('user', query);
+            playTungSound('medium');
+
+            appendLoadingIndicator();
+
+            try {
+                const answer = await fetchGeminiExplanation(query);
+                removeLoadingIndicator();
+                appendMessage('bot', answer);
+                chatHistory.push({ role: 'user', text: query });
+                chatHistory.push({ role: 'model', text: answer });
+                playTungSound('high');
+            } catch (err) {
+                removeLoadingIndicator();
+                const fallback = generateLocalFallback(query);
+                appendMessage('bot', fallback);
+                playTungSound('high');
+            }
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.className = 'mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition-all';
+            });
+            const activeBtn = document.getElementById(`modeBtn-${mode}`);
+            if (activeBtn) {
+                activeBtn.className = 'mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-500 text-night-950 shadow-md';
+            }
+            
+            playTungSound('high');
+            showToast(`Switched to: ${activeBtn ? activeBtn.innerText.trim() : mode}`);
+        }
+
+        async function fetchGeminiExplanation(userPrompt) {
+            const apiKey = localStorage.getItem('sahur_gemini_key') || "";
+            if (!apiKey) {
+                return generateLocalFallback(userPrompt);
+            }
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            let modeInstruction = "";
+            if (currentMode === 'eli5') {
+                modeInstruction = "Explain this like I am 5 years old. Use super simple words, short sentences, and everyday examples.";
+            } else if (currentMode === 'analogy') {
+                modeInstruction = "Explain this using a funny or relatable analogy (like comparing it to making pizza, riding a bicycle, or a soccer game).";
+            } else if (currentMode === 'steps') {
+                modeInstruction = "Break this explanation down into exactly 3 simple step-by-step points that are easy to digest.";
+            }
+
+            const systemPrompt = `You are "Tung Tung Sahur AI", a friendly, high-energy, and super helpful assistant. Your main mission is to answer basic questions and explain concepts in the simplest, easiest terms possible so that anyone can understand without getting overwhelmed.
+
+Rules:
+1. ${modeInstruction}
+2. Avoid complicated technical jargon. If you must use a big word, immediately explain it simply in parentheses.
+3. Keep your response organized using clear formatting (bolding key terms, short paragraphs, or bullet points).
+4. Start with a warm energetic greeting or a cheerful "Tung! Tung! Sahur!" vibe.
+5. End with a quick 1-sentence recap takeaway.`;
+
+            const contents = [
+                ...chatHistory.map(item => ({
+                    role: item.role,
+                    parts: [{ text: item.text }]
+                })),
+                {
+                    role: 'user',
+                    parts: [{ text: userPrompt }]
+                }
+            ];
+
+            const payload = {
+                contents: contents,
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            let response = null;
+            let retries = 0;
+            const maxRetries = 2;
+
+            while (retries < maxRetries) {
+                try {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        const answerText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (answerText) return answerText;
+                    }
+                } catch (err) {
+                    console.warn(`Attempt ${retries + 1} failed. Retrying...`);
+                }
+                retries++;
+                await new Promise(r => setTimeout(r, 800));
+            }
+
+            return generateLocalFallback(userPrompt);
+        }
+
+        function analyzeNumberFallback(num) {
+            function isPrime(n) {
+                if (n <= 1) return false;
+                for (let i = 2; i <= Math.sqrt(n); i++) {
+                    if (n % i === 0) return false;
+                }
+                return true;
+            }
+
+            const primeStatus = isPrime(num) ? "is a prime number!" : "is a composite number.";
+            let facts = [];
+            facts.push(`<b>Math Fact:</b> ${num} ${primeStatus}`);
+
+            if (num === 67) {
+                facts.push(`<b>Chemistry:</b> Holmium (Ho) has the atomic number 67! It's a soft, silvery rare-earth metal.`);
+                facts.push(`<b>Year / History:</b> AD 67 was during the height of the Roman Empire.`);
+                facts.push(`<b>Geography:</b> +67 is the international telephone code prefix for regional Oceanic territories.`);
+            } else {
+                facts.push(`<b>Context:</b> Numbers like ${num} can represent dates, measurements, atomic numbers, or code identifiers.`);
+            }
+
+            return `<b>Tung! Tung! Sahur! Let's analyze the number ${num}:</b><br><br>` +
+                   facts.map(f => `• ${f}`).join('<br><br>') +
+                   `<br><br><b>Quick Takeaway:</b> ${num} isn't just a digit—it carries mathematical and scientific meaning! 🥁`;
+        }
+
+        function toggleSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            if (modal) {
+                modal.classList.toggle('hidden');
+                if (!modal.classList.contains('hidden')) {
+                    const savedKey = localStorage.getItem('sahur_gemini_key') || '';
+                    document.getElementById('customApiKey').value = savedKey;
+                }
+            }
+        }
+
+        function saveApiKey() {
+            const key = document.getElementById('customApiKey').value.trim();
+            localStorage.setItem('sahur_gemini_key', key);
+            toggleSettingsModal();
+            showToast(key ? "API key saved securely!" : "Custom key cleared.");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            if (!toast || !toastMsg) return;
+            toastMsg.innerText = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
+        function formatBotResponse(text) {
+            if (!text) return '';
+            if (text.includes('<b>') || text.includes('<br>')) {
+                return text;
+            }
+            return text.split('\n\n').map(p => `<p>${escapeHtml(p)}</p>`).join('');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g, "&amp;")
+                      .replace(/</g, "&lt;")
+                      .replace(/>/g, "&gt;")
+                      .replace(/"/g, "&quot;")
+                      .replace(/'/g, "&#039;");
+        }
+
+        /* Initialize App on Load */
+        window.onload = function() {
+            lucide.createIcons();
+            renderRandomQuickQuestions();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="David Gilmore's portfolio: AI-assisted projects, creative automation, and student AI Club leadership.">
+  <meta name="theme-color" content="#f8fafc">
+  <title>David Gilmore | Build, Teach, Learn</title>
+  <style>
+    :root {
+      --ink: #14263d;
+      --muted: #526277;
+      --blue: #195dcc;
+      --blue-dark: #124aa6;
+      --paper: #f8fafc;
+      --line: #dce3ec;
+      --soft-blue: #edf3ff;
+      --green: #17634c;
+      --radius: 24px;
+      --shadow: 0 18px 55px rgb(31 58 100 / 7%);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 112px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--blue); text-underline-offset: 4px; }
+    a:hover { text-decoration-thickness: 2px; }
+    a:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 5px;
+    }
+    svg { display: block; }
+    h1, h2, h3, h4, p { margin: 0; }
+    h1, h2, h3, h4 { line-height: 1.12; letter-spacing: -0.045em; }
+    h1 { font-size: clamp(2.8rem, 5.2vw, 4.6rem); font-weight: 750; }
+    h2 { font-size: clamp(2rem, 3.3vw, 2.8rem); font-weight: 730; }
+    h3 { font-size: 1.65rem; }
+    h4 { font-size: 1.45rem; }
+    p { color: var(--muted); }
+    .container { width: min(1160px, calc(100% - 64px)); margin-inline: auto; }
+    .skip-link {
+      position: fixed; top: -100px; left: 16px; z-index: 20;
+      padding: 10px 18px; background: white; border: 2px solid var(--blue);
+      border-radius: 10px;
+    }
+    .skip-link:focus { top: 12px; }
+    .site-header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgb(248 250 252 / 96%); border-bottom: 1px solid var(--line);
+    }
+    .header-inner {
+      min-height: 86px; display: flex; align-items: center;
+      justify-content: space-between; gap: 24px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none; color: var(--ink); font-weight: 700;
+    }
+    .monogram {
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border-radius: 13px; background: var(--blue); color: white;
+      font-size: 15px; letter-spacing: -0.06em;
+    }
+    .brand small {
+      display: block; color: var(--muted); font-size: 11px;
+      font-weight: 500; letter-spacing: 0.07em; line-height: 1.4;
+    }
+    .nav { display: flex; gap: 28px; align-items: center; }
+    .nav a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav a:hover { color: var(--blue); }
+    .nav .nav-contact {
+      padding: 8px 15px; border: 1px solid var(--line); border-radius: 9px;
+      color: var(--ink); background: white;
+    }
+    .hero {
+      padding: 86px 0 74px; display: grid;
+      grid-template-columns: 1.24fr 1fr; gap: 72px; align-items: center;
+    }
+    .eyebrow {
+      display: flex; align-items: center; gap: 9px;
+      color: var(--blue); font-size: 11px; font-weight: 750;
+      letter-spacing: 0.13em; text-transform: uppercase; margin-bottom: 20px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+    .hero h1 span { color: var(--blue); }
+    .hero-description { font-size: 17px; max-width: 510px; margin-top: 26px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 12px 21px; min-height: 48px; border-radius: 11px;
+      background: var(--blue); color: white; font-size: 14px; font-weight: 650;
+      text-decoration: none; border: 1px solid var(--blue);
+      transition: background 160ms, transform 160ms;
+    }
+    .button:hover { background: var(--blue-dark); transform: translateY(-2px); }
+    .button.secondary { background: white; color: var(--ink); border-color: var(--line); }
+    .button.secondary:hover { background: var(--soft-blue); }
+    .arrow { width: 18px; height: 18px; flex-shrink: 0; }
+    .hero-note {
+      margin-top: 22px; font-size: 12px; max-width: 420px;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .hero-note .dot { background: var(--green); margin-top: 7px; flex-shrink: 0; }
+    .workbench-wrap { padding: 30px 18px; position: relative; }
+    .workbench-wrap::before {
+      content: ""; position: absolute; inset: 0;
+      border-radius: 38px; background-color: var(--soft-blue);
+      background-image: radial-gradient(#bdcde8 1px, transparent 1px);
+      background-size: 17px 17px; transform: rotate(3deg);
+    }
+    .workbench {
+      position: relative; background: white; padding: 30px;
+      border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .bench-top { display: flex; justify-content: space-between; align-items: center; }
+    .tiny-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .bench-dots { display: flex; gap: 5px; }
+    .bench-dots i { display: block; width: 6px; height: 6px; border-radius: 50%; background: #ccd6e5; }
+    .bench-heading { font-size: 30px; line-height: 1.2; letter-spacing: -0.04em; font-weight: 700; margin-top: 22px; }
+    .bench-subtitle { font-size: 13px; margin: 8px 0 22px; }
+    .bench-row {
+      display: flex; gap: 12px; align-items: center; padding: 13px 0;
+      border-top: 1px solid #edf0f5;
+    }
+    .bench-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      display: grid; place-items: center; background: #edf3ff; color: var(--blue);
+      font-size: 12px; font-weight: 750;
+    }
+    .bench-row:nth-of-type(3) .bench-icon { background: #f3effc; color: #7153ab; }
+    .bench-row:nth-of-type(4) .bench-icon { background: #eaf5ef; color: var(--green); }
+    .bench-row strong { display: block; font-size: 13px; line-height: 1.4; }
+    .bench-row small { color: var(--muted); font-size: 11px; }
+    .bench-footer {
+      margin-top: 13px; padding: 10px 12px; background: #f8fafc;
+      border-radius: 8px; font-size: 11px; color: var(--muted);
+    }
+    .intro-strip { border-block: 1px solid var(--line); background: white; }
+    .intro-strip .container {
+      padding-block: 20px; display: flex; gap: 22px; justify-content: space-between;
+      flex-wrap: wrap; font-size: 12px; font-weight: 600; color: var(--muted);
+    }
+    .intro-strip span { display: flex; align-items: center; gap: 10px; }
+    .intro-strip span::before { content: "+"; color: var(--blue); font-size: 18px; font-weight: 500; }
+    .section { padding: 80px 0; }
+    .section-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-bottom: 32px; }
+    .section-heading h2 { max-width: 580px; }
+    .section-heading > p { max-width: 300px; font-size: 14px; }
+    .section-heading .eyebrow { margin-bottom: 13px; }
+    .project {
+      border: 1px solid var(--line); background: white;
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .featured { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 24px; }
+    .project-body { padding: 30px; }
+    .project-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+    .tag {
+      display: inline-block; font-size: 10px; font-weight: 650;
+      background: #f0f4fa; color: #435773; border: 1px solid #e2e8f2;
+      padding: 3px 9px; border-radius: 6px;
+    }
+    .tag.green { background: #eaf5ef; border-color: #d4e8de; color: var(--green); }
+    .project-description { margin-top: 15px; font-size: 14px; }
+    .contribution {
+      padding-left: 14px; border-left: 2px solid #c1d4f5; margin-top: 21px;
+      color: var(--muted); font-size: 13px;
+    }
+    .contribution strong { display: block; color: var(--ink); font-size: 11px; margin-bottom: 4px; }
+    .project-note { font-size: 11px; margin-top: 16px; }
+    .text-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 700; margin-top: 19px; text-decoration: none;
+    }
+    .text-link:hover { text-decoration: underline; }
+    .project-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .project-grid .project { display: flex; flex-direction: column; }
+    .project-grid .project-body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+    .project-grid .project-note { margin-top: auto; padding-top: 18px; }
+    .project-visual { display: grid; place-items: center; padding: 30px; position: relative; min-width: 0; }
+    .calendar-visual { background: #eef3fd; min-height: 350px; }
+    .preview-caption { text-align: center; font-size: 10px; color: var(--muted); padding-top: 11px; }
+    .calendar-demo { width: 100%; max-width: 400px; border: 1px solid #d7e0ee; border-radius: 15px; background: white; box-shadow: 0 12px 30px rgb(42 72 124 / 7%); overflow: hidden; }
+    .calendar-toolbar { display: flex; justify-content: space-between; padding: 17px; border-bottom: 1px solid #e6ebf4; font-size: 12px; }
+    .calendar-toolbar strong { color: var(--blue); }
+    .calendar-toolbar span { color: var(--muted); font-size: 10px; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(5, 1fr); padding: 12px; gap: 6px; }
+    .day-heading { font-size: 9px; text-align: center; color: var(--muted); padding: 6px 0; }
+    .day { height: 54px; background: #f8fafc; border-radius: 6px; padding: 5px; font-size: 9px; color: var(--muted); }
+    .day.empty { background: #f0f4fa; }
+    .event { margin-top: 3px; padding: 3px 2px; border-radius: 3px; font-size: 7px; background: #e2edff; color: #174b9b; }
+    .event.teal { color: #145845; background: #dcefe6; }
+    .event.purple { color: #624094; background: #efe5fa; }
+    .calendar-footer { display: flex; gap: 12px; padding: 10px 17px 15px; color: var(--muted); font-size: 9px; }
+    .career-visual { height: 205px; background: #f2effb; }
+    .project-visual.workflow-visual { margin: 0; padding: 0; background: #ecf5ef; }
+    .workflow-visual video { display: block; width: 100%; height: auto; background: #0b141f; }
+    .workflow-visual .preview-caption { padding: 10px 16px 12px; }
+    .visual-diagram { width: min(390px, 100%); }
+    .tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+    .tools span { font-size: 10px; color: var(--muted); background: #f5f7fb; border-radius: 5px; padding: 3px 7px; }
+    .club-section { background: #edf3fc; border-block: 1px solid #dce7f7; }
+    .club-layout { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 70px; align-items: center; }
+    .club-copy > p { margin-top: 20px; font-size: 15px; }
+    .club-badge {
+      display: inline-flex; align-items: center; gap: 9px; margin-top: 24px;
+      border: 1px solid #cbdaf0; border-radius: 9px; background: #f8fbff;
+      padding: 9px 13px; font-size: 11px; font-weight: 650;
+    }
+    .club-activities { background: white; border: 1px solid #dce5f2; border-radius: var(--radius); padding: 8px 26px; box-shadow: var(--shadow); }
+    .activity { display: flex; gap: 18px; align-items: flex-start; padding: 24px 0; }
+    .activity + .activity { border-top: 1px solid #e8edf5; }
+    .activity-number { color: var(--blue); font-size: 12px; font-weight: 700; padding-top: 3px; }
+    .activity h3 { font-size: 17px; letter-spacing: -0.02em; margin-bottom: 7px; }
+    .activity p { font-size: 13px; }
+    .club-showcase { margin-top: 48px; }
+    .about-layout { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 76px; }
+    .about-copy > p { margin-top: 20px; font-size: 15px; }
+    .skills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .skills span { padding: 7px 12px; border: 1px solid var(--line); background: white; border-radius: 8px; font-size: 11px; color: var(--muted); }
+    .resume-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 30px; background: white; align-self: start; }
+    .resume-card .tiny-label { color: var(--blue); }
+    .resume-card h3 { margin-top: 14px; font-size: 24px; }
+    .resume-card > p { font-size: 13px; margin-top: 13px; }
+    .profile-details { margin: 23px 0 0; }
+    .profile-details div { display: grid; grid-template-columns: 84px 1fr; gap: 14px; padding: 11px 0; border-top: 1px solid #e9eef5; font-size: 12px; }
+    .profile-details dt { color: var(--muted); }
+    .profile-details dd { margin: 0; font-weight: 600; }
+    .education-summary { margin-top: 28px; }
+    .education-summary h3 { font-size: 18px; letter-spacing: -0.02em; }
+    .education-summary p { margin-top: 10px; font-size: 13px; }
+    .education-summary p strong { color: var(--ink); }
+    .contact-actions {
+      flex-shrink: 1; min-width: 0; width: 100%; max-width: 480px;
+      padding: 24px; border: 1px solid #d6e2f5; border-radius: 16px;
+      background: rgb(255 255 255 / 85%);
+    }
+    .contact-actions .tiny-label { color: var(--blue); }
+    .contact-email {
+      display: block; margin-top: 10px;
+      font-size: clamp(16px, 1.5vw, 20px); font-weight: 650;
+      line-height: 1.5; color: var(--ink); overflow-wrap: anywhere;
+    }
+    .contact-hint { display: block; margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .contact-panel {
+      padding: 46px; border: 1px solid #d6e2f5; border-radius: 28px;
+      background: linear-gradient(120deg, #edf3ff 0%, #f6f9fd 60%, #eef6f0 100%);
+      display: flex; justify-content: space-between; align-items: center; gap: 35px;
+    }
+    .contact-panel h2 { max-width: 550px; font-size: clamp(2rem, 3vw, 2.6rem); }
+    .contact-panel p { font-size: 14px; max-width: 550px; margin-top: 15px; }
+    .contact-section { padding: 0 0 75px; }
+    .site-footer { border-top: 1px solid var(--line); padding: 23px 0; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+    .footer-inner a { text-decoration: none; color: var(--muted); }
+    @media (max-width: 1000px) {
+      .hero { gap: 34px; padding-top: 65px; }
+      .workbench { padding: 24px; }
+      .club-layout, .about-layout { gap: 36px; }
+      .project-body { padding: 24px; }
+      .project-visual { padding: 20px; }
+    }
+    @media (max-width: 760px) {
+      html { scroll-padding-top: 24px; }
+      .container { width: min(580px, calc(100% - 36px)); }
+      .site-header { position: static; }
+      .header-inner { flex-wrap: wrap; gap: 16px; padding-block: 18px; }
+      .brand { font-size: 15px; }
+      .nav { width: 100%; justify-content: space-between; gap: 12px; }
+      .nav a { font-size: 12px; }
+      .nav .nav-contact { padding: 6px 10px; }
+      .hero { grid-template-columns: 1fr; padding: 48px 0; gap: 32px; }
+      .hero h1 { max-width: 520px; }
+      .hero-description { font-size: 16px; }
+      .workbench-wrap { max-width: 440px; width: 100%; justify-self: center; }
+      .intro-strip .container { gap: 10px 24px; padding-block: 16px; font-size: 11px; }
+      .section { padding: 55px 0; }
+      .section-heading { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .section-heading > p { max-width: none; }
+      .featured, .project-grid, .club-layout, .about-layout { grid-template-columns: 1fr; }
+      .calendar-visual { min-height: 290px; }
+      .project-body { padding: 25px; }
+      .club-layout, .about-layout { gap: 28px; }
+      .contact-panel { flex-direction: column; align-items: flex-start; padding: 30px; gap: 24px; }
+      .contact-actions { max-width: 100%; padding: 20px 16px; }
+      .contact-section { padding-bottom: 50px; }
+      .eyebrow { font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .button { transition: none; }
+      .button:hover { transform: none; }
+    }
+    @media print {
+      .site-header { position: static; }
+      .nav, .actions, .workbench-wrap, .project-visual, .contact-section, .skip-link { display: none; }
+      .hero, .featured, .project-grid, .club-layout, .about-layout { display: block; }
+      .section, .hero { padding-block: 20px; }
+      .project, .resume-card, .club-activities { break-inside: avoid; margin-bottom: 20px; }
+      body, .club-section { background: white; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="David Gilmore, back to top">
+        <span class="monogram" aria-hidden="true">DG</span>
+        <span>David Gilmore<small>BUILD / TEACH / LEARN</small></span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#projects">Projects</a>
+        <a href="#club">AI Club</a>
+        <a href="#about">About</a>
+        <a class="nav-contact" href="#contact">Let's connect</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="container hero" id="home" aria-labelledby="hero-title">
+      <div>
+        <div class="eyebrow"><span class="dot" aria-hidden="true"></span>Student builder &amp; AI Club founder</div>
+        <h1 id="hero-title">Ideas into projects.<br>Curiosity into <span>action.</span></h1>
+        <p class="hero-description">I'm David Gilmore. I use AI to explore ideas, develop projects, and help other students turn curiosity into something they can share.</p>
+        <div class="actions">
+          <a class="button" href="#projects">Explore my work
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </a>
+          <a class="button secondary" href="https://github.com/wearehealthy" target="_blank" rel="noopener noreferrer">My GitHub
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+          </a>
+        </div>
+        <p class="hero-note"><span class="dot" aria-hidden="true"></span>Interested in mentorship and student-friendly opportunities to learn and contribute.</p>
+      </div>
+      <div class="workbench-wrap">
+        <aside class="workbench" aria-label="My current interests">
+          <div class="bench-top">
+            <span class="tiny-label">In my workbench</span>
+            <div class="bench-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+          <div class="bench-heading">Build something.<br>Share what you learn.</div>
+          <p class="bench-subtitle">A little creativity. A lot of curiosity.</p>
+          <div class="bench-row"><span class="bench-icon" aria-hidden="true">01</span><div><strong>Useful tools</strong><small>Calendars, websites, and working demos</small></div></div>
+          <div class="bench-row"><span class="bench-icon" aria-hidden="true">02</span><div><strong>Creative automation</strong><small>AI agents and video production</small></div></div>
+          <div class="bench-row"><span class="bench-icon" aria-hidden="true">03</span><div><strong>Student leadership</strong><small>Teaching, presenting, and running AI Club</small></div></div>
+          <div class="bench-footer">My process: explore &rarr; build &rarr; test &rarr; improve</div>
+        </aside>
+      </div>
+    </section>
+    <div class="intro-strip">
+      <div class="container">
+        <span>AI-assisted development</span>
+        <span>Independent &amp; collaborative projects</span>
+        <span>Teaching through creating</span>
+      </div>
+    </div>
+
+    <section class="container section" id="projects" aria-labelledby="projects-title">
+      <div class="section-heading">
+        <div><div class="eyebrow">01 / Selected work</div><h2 id="projects-title">Small beginnings.<br>Real projects.</h2></div>
+        <p>A selection of things I've worked on, with a clear picture of my role and each project's current state.</p>
+      </div>
+
+      <article class="project featured" aria-labelledby="calendar-title">
+        <div class="project-body">
+          <div class="project-meta"><span class="tag">Team project</span><span class="tag">AI-assisted</span><span class="tag green">Public demo</span></div>
+          <h3 id="calendar-title">Synk &mdash; shared calendar</h3>
+          <p class="project-description">A calendar app designed for both solo planning and optional shared calendars. The project explores database-backed sharing, voice controls, and flexible ways to organize a schedule.</p>
+          <div class="contribution"><strong>MY CONTRIBUTION</strong>I created the early versions, passed them on to my group, and contributed to later iterations. Development was primarily AI-assisted, with the later work shared across the team.</div>
+          <div class="tools" aria-label="Project tools and concepts"><span>Web app</span><span>Firebase</span><span>Shared calendars</span><span>Voice controls</span></div>
+          <p class="project-note">Some features depend on browser permissions and backend availability.</p>
+          <a class="text-link" href="https://hackathon-vostro.web.app/" target="_blank" rel="noopener noreferrer">Explore the calendar demo
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+          </a>
+        </div>
+        <div class="project-visual calendar-visual">
+          <div>
+            <div class="calendar-demo" role="img" aria-label="Illustrative five-day calendar with sample club meeting, project time, and demo preparation events. Not live project data.">
+              <div class="calendar-toolbar"><strong>Synk / calendar</strong><span>Example week</span></div>
+              <div class="calendar-grid" aria-hidden="true">
+                <div class="day-heading">MON</div><div class="day-heading">TUE</div><div class="day-heading">WED</div><div class="day-heading">THU</div><div class="day-heading">FRI</div>
+                <div class="day">1</div><div class="day">2<div class="event">Club meeting</div></div><div class="day">3</div><div class="day">4<div class="event teal">Project time</div></div><div class="day">5</div>
+                <div class="day">8<div class="event purple">Demo prep</div></div><div class="day">9</div><div class="day">10</div><div class="day">11<div class="event">Club meeting</div></div><div class="day">12</div>
+                <div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div>
+              </div>
+              <div class="calendar-footer"><span>Personal</span><span>Shared</span><span>One place to plan</span></div>
+            </div>
+            <p class="preview-caption">Illustrative preview &mdash; not a screenshot of the app</p>
+          </div>
+        </div>
+      </article>
+
+      <div class="project-grid">
+        <article class="project" aria-labelledby="career-title">
+          <div class="project-visual career-visual">
+            <div>
+              <svg class="visual-diagram" viewBox="0 0 390 112" role="img" aria-label="Conceptual learning path: explore, learn, and plan">
+                <path d="M57 40h272" fill="none" stroke="#d8cfee" stroke-width="3" stroke-dasharray="6 6"/>
+                <g fill="#fff" stroke="#d8cfee"><circle cx="57" cy="40" r="24"/><circle cx="195" cy="40" r="24"/><circle cx="333" cy="40" r="24"/></g>
+                <g font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#7153ab" text-anchor="middle"><text x="57" y="46">1</text><text x="195" y="46">2</text><text x="333" y="46">3</text></g>
+                <g font-family="Segoe UI, sans-serif" font-size="12" fill="#526277" text-anchor="middle"><text x="57" y="91">Explore</text><text x="195" y="91">Learn</text><text x="333" y="91">Plan</text></g>
+              </svg>
+              <p class="preview-caption">Conceptual project illustration</p>
+            </div>
+          </div>
+          <div class="project-body">
+            <div class="project-meta"><span class="tag">School project</span><span class="tag">Classroom prototype</span></div>
+            <h3 id="career-title">CareerFinder</h3>
+            <p class="project-description">A school business-concept demo exploring career discovery through course groups, plan options, and a chatbot interface. We went beyond a written idea and built a website to demonstrate it.</p>
+            <div class="contribution"><strong>MY CONTRIBUTION</strong>I worked with a classmate on the concept and demo, using AI-assisted development to turn the idea into a browser-based project.</div>
+            <div class="tools" aria-label="Project tools and concepts"><span>Website prototype</span><span>Course groups</span><span>Business concept</span></div>
+            <p class="project-note">School demonstration, not a commercial service. The chatbot is not currently working; account and database features may be unavailable.</p>
+            <a class="text-link" href="https://wearehealthy.github.io/David.Arav.website/" target="_blank" rel="noopener noreferrer">View the school demo
+              <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <article class="project" aria-labelledby="automation-title">
+          <figure class="project-visual workflow-visual">
+            <video controls playsinline preload="none" poster="media/video-production-poster.jpg" width="2560" height="1440" aria-label="30-second multi-agent video production demonstration" aria-describedby="automation-video-caption">
+              <source src="media/video-production-demo.mp4" type="video/mp4">
+              <track kind="captions" src="media/video-production-demo.vtt" srclang="en" label="English">
+              Your browser does not support embedded video. <a href="media/video-production-demo.mp4" download>Download the 30-second demo</a>.
+            </video>
+            <figcaption class="preview-caption" id="automation-video-caption">30-second silent walkthrough &mdash; speed changes are labeled. <a href="media/video-production-demo.mp4" download>Download MP4</a></figcaption>
+          </figure>
+          <div class="project-body">
+            <div class="project-meta"><span class="tag">Independent project</span><span class="tag green">Running for months</span></div>
+            <h3 id="automation-title">Multi-agent video production</h3>
+            <p class="project-description">A Windows-based project that coordinates an AI-assisted workflow for ambience-video production: creating clips, preparing long-form editions, and monitoring production from a local dashboard.</p>
+            <div class="contribution"><strong>MY CONTRIBUTION</strong>I developed this independently, from the original idea through implementation, and have been running it for several months.</div>
+            <div class="tools" aria-label="Project technologies"><span>JavaScript / Node.js</span><span>Copilot SDK</span><span>MCP</span><span>Playwright</span><span>FFmpeg / FFprobe</span></div>
+            <p class="project-note">Private application &mdash; the video above is a recorded walkthrough, not a live interactive demo. Focus areas include agent coordination, media processing, and long-running workflows.</p>
+            <a class="text-link" href="#contact">Let's talk about the workflow
+              <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="club-section section" id="club" aria-labelledby="club-title">
+      <div class="container club-layout">
+        <div class="club-copy">
+          <div class="eyebrow">02 / Student leadership</div>
+          <h2 id="club-title">Not just building.<br>Helping others build.</h2>
+          <p>I founded Mason Middle School's school-supported AI Club in April 2026. The club serves approximately 15 students, and I lead meetings every other Wednesday, preparing presentations, demonstrations, and hands-on activities.</p>
+          <p>My goal is to give students a place to explore AI, try ideas, and share what they create &mdash; even when they're just getting started.</p>
+          <div class="club-badge">Mason Middle School AI Club &middot; Founder</div>
+        </div>
+        <div class="club-activities">
+          <div class="activity"><span class="activity-number" aria-hidden="true">01</span><div><h3>Plan &amp; lead</h3><p>Organize meetings and introduce AI-assisted development and prompt-engineering techniques through practical demonstrations.</p></div></div>
+          <div class="activity"><span class="activity-number" aria-hidden="true">02</span><div><h3>Explain &amp; experiment</h3><p>Teach students to connect Machine Learning for Kids models with Scratch projects that respond to live recognition results.</p></div></div>
+          <div class="activity"><span class="activity-number" aria-hidden="true">03</span><div><h3>Build &amp; share</h3><p>Guide students creating websites, games, and business-concept prototypes with tools including Lovable.</p></div></div>
+        </div>
+      </div>
+      <section class="container club-showcase" aria-labelledby="student-projects-title">
+        <div class="section-heading">
+          <div><div class="eyebrow">AI Club / Student creations</div><h3 id="student-projects-title">Ideas from our members.</h3></div>
+          <p>These browser-based prototypes were created by AI Club members. My contribution is planning and leading the club; the projects are their work.</p>
+        </div>
+        <div class="project-grid">
+          <article class="project" aria-labelledby="tung-tung-title">
+            <div class="project-body">
+              <div class="project-meta"><span class="tag">Student-created</span><span class="tag">Learning prototype</span></div>
+              <h4 id="tung-tung-title">Tung Tung AI</h4>
+              <p class="project-description">An explanation-assistant prototype exploring simple explanations, relatable analogies, and step-by-step answers. It includes local fallback responses and optional Gemini integration.</p>
+              <div class="tools" aria-label="Project tools and concepts"><span>HTML / CSS / JavaScript</span><span>Simple explanations</span><span>Optional Gemini API</span></div>
+              <p class="project-note">Local responses are limited. Gemini-powered answers require an API key and internet access.</p>
+              <a class="text-link" href="student-projects/tung-tung-ai.html" target="_blank" rel="noopener noreferrer">Try Tung Tung AI (student-made)
+                <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              </a>
+            </div>
+          </article>
+          <article class="project" aria-labelledby="wayfinder-title">
+            <div class="project-body">
+              <div class="project-meta"><span class="tag">Student-created</span><span class="tag">Mapping prototype</span></div>
+              <h4 id="wayfinder-title">WayFinder</h4>
+              <p class="project-description">An interactive mapping prototype for searching cities, addresses, and landmarks, exploring location details, and copying coordinates. It focuses on places and search controls rather than reviews.</p>
+              <div class="tools" aria-label="Project tools and concepts"><span>HTML / CSS / JavaScript</span><span>Leaflet</span><span>OpenStreetMap search</span></div>
+              <p class="project-note">Map tiles and live address searches depend on internet access and external mapping services.</p>
+              <a class="text-link" href="student-projects/wayfinder.html" target="_blank" rel="noopener noreferrer">Try WayFinder (student-made)
+                <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              </a>
+            </div>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <section class="container section" id="about" aria-labelledby="about-title">
+      <div class="about-layout">
+        <div class="about-copy">
+          <div class="eyebrow">03 / A little about me</div>
+          <h2 id="about-title">Learning by building.<br>Growing by teaching.</h2>
+          <p>I'm interested in where AI, practical tools, and creativity meet. I like starting with an idea, trying it, and helping other people make progress with their own projects.</p>
+          <p>I use tools such as GitHub Copilot to turn project requirements into prototypes, then test whether the results work as intended and guide revisions. I aim to be clear about AI assistance, teamwork, and each project's current limitations.</p>
+          <div class="skills" aria-label="Areas of experience"><span>AI-assisted prototyping</span><span>Prompt engineering</span><span>Functional testing</span><span>Workflow automation</span><span>Presenting &amp; teaching</span><span>Collaboration</span></div>
+          <div class="education-summary">
+            <h3>Education &amp; recognition</h3>
+            <p><strong>Mason Middle School, Ohio &middot; Grade 8</strong><br>Honors Geometry and Robotics in the Real World. My 2024 enrichment included an iSPACE cryptography course and one-week STEM coursework at Miami University.</p>
+            <p><strong>Noetic Learning Math Contest:</strong> National Honor Roll (1), National Honorable Mention (2), and Team Winner (2).<br><strong>Lakota LEADS Writing Challenge:</strong> Winner.</p>
+          </div>
+        </div>
+        <aside class="resume-card" aria-labelledby="resume-title">
+          <div class="tiny-label">The short version</div>
+          <h3 id="resume-title">David Gilmore</h3>
+          <p>Student builder and AI Club founder with an interest in useful tools, creative automation, and teaching.</p>
+          <dl class="profile-details">
+            <div><dt>Focus</dt><dd>AI-assisted projects</dd></div>
+            <div><dt>Leadership</dt><dd>Founder, school AI Club</dd></div>
+            <div><dt>Looking for</dt><dd>Mentorship &amp; learning opportunities</dd></div>
+          </dl>
+          <div class="actions">
+            <a class="button" href="resume.pdf" target="_blank" rel="noopener noreferrer" aria-label="View David Gilmore's résumé PDF in a new tab">View r&eacute;sum&eacute;</a>
+            <a class="button secondary" href="resume.pdf" download="David-Gilmore-Resume.pdf" aria-label="Download David Gilmore's résumé PDF">Download PDF</a>
+          </div>
+          <a class="text-link" href="https://github.com/wearehealthy" target="_blank" rel="noopener noreferrer">Explore my GitHub profile
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+          </a>
+        </aside>
+      </div>
+    </section>
+
+    <section class="container contact-section" id="contact" aria-labelledby="contact-title">
+      <div class="contact-panel">
+        <div>
+          <div class="eyebrow">04 / Let's connect</div>
+          <h2 id="contact-title">Have an idea?<br>Let's talk about it.</h2>
+          <p>I'm interested in mentorship, feedback on my projects, and age-appropriate opportunities to learn and contribute. Email is the best way to get in touch; my GitHub profile is linked above for projects and code.</p>
+        </div>
+        <div class="contact-actions">
+          <span class="tiny-label">Email</span>
+          <span class="contact-email">david.gilmore94@<wbr>masonohioschools.com</span>
+          <span class="contact-hint">Copy the address into your email service.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 David Gilmore &middot; Built with AI assistance</span>
+      <a href="#home">Back to top &uarr;</a>
+    </div>
+  </footer>
+</body>
+</html>
